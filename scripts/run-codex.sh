@@ -1,6 +1,10 @@
 #!/bin/bash
+set -e
 
-docker run --rm -it \
+mkdir -p ~/.codex
+mkdir -p ~/.agents
+
+exec docker run --rm -it \
   -v ~/.codex:/home/ubuntu/.codex \
   -v ~/.agents:/home/ubuntu/.agents \
   -v $(pwd):/workspace/$(basename $(pwd)) \

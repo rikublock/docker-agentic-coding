@@ -1,6 +1,10 @@
 #!/bin/bash
+set -e
 
-docker run --rm -it \
+mkdir -p ~/.claude
+mkdir -p ~/.agents
+
+exec docker run --rm -it \
   -v ~/.claude:/home/ubuntu/.claude \
   -v ~/.agents:/home/ubuntu/.agents \
   -v $(pwd):/workspace/$(basename $(pwd)) \

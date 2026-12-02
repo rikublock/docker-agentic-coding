@@ -1,6 +1,10 @@
 #!/bin/bash
+set -e
 
-docker run --rm -it \
+mkdir -p ~/.copilot
+mkdir -p ~/.agents
+
+exec docker run --rm -it \
   -v ~/.copilot:/home/ubuntu/.copilot \
   -v ~/.agents:/home/ubuntu/.agents \
   -v $(pwd):/workspace/$(basename $(pwd)) \

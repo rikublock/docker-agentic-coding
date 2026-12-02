@@ -1,8 +1,10 @@
 FROM ghcr.io/rikublock/agent-base:latest
 
-# Install codex from npm globally
 ARG VERSION
-RUN npm install -g \
+
+# Install codex from npm globally
+RUN set -eu; \
+  npm install -g \
   @openai/codex@${VERSION} \
   chrome-devtools-mcp@latest \
   && npm cache clean --force
