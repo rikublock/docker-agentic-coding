@@ -5,13 +5,14 @@ Minimal Docker images for terminal coding agents:
 - `ghcr.io/rikublock/codex` (`@openai/codex`)
 - `ghcr.io/rikublock/copilot` (`@github/copilot`)
 - `ghcr.io/rikublock/claude` (`@anthropic-ai/claude-code`)
+- `ghcr.io/rikublock/agy` (Google Antigravity CLI)
 
 All agent images are built on `ghcr.io/rikublock/agent-base`.
 
 ## Repository structure
 
 - `docker/base/Dockerfile`: shared Ubuntu + tooling image (Node.js, Chrome, git, gh, curl, etc.)
-- `docker/<agent>/Dockerfile`: installs one agent CLI package plus `chrome-devtools-mcp`
+- `docker/<agent>/Dockerfile`: installs one agent CLI plus `chrome-devtools-mcp`
 - `.github/workflows/reusable-agent-build.yml`: reusable workflow for agent images
 - `.github/workflows/build-*.yml`: scheduled/manual workflow entry points
 - `scripts/run-*.sh`: helper scripts to run each image locally
@@ -21,15 +22,15 @@ All agent images are built on `ghcr.io/rikublock/agent-base`.
 - `agent-base`
   - `latest`
   - `YYYY-MM-DD` (weekly build)
-- `codex`, `copilot`, `claude`
+- `codex`, `copilot`, `claude`, `agy`
   - `latest`
-  - `<npm-version>` (for example `0.130.0` for Codex)
+  - `<agent-version>` (for example `0.130.0` for Codex)
 
 ## Build automation
 
 - `build-base.yml` runs weekly and publishes `agent-base`.
-- `build-codex.yml`, `build-copilot.yml`, and `build-claude.yml` run daily.
-- Agent workflows resolve the latest npm version, skip publishing if that version tag already exists, and otherwise publish both `latest` and version tags.
+- `build-codex.yml`, `build-copilot.yml`, `build-claude.yml`,  and `build-agy.yml` run daily.
+- Agent workflows resolve the latest npm version or GitHub release tag, skip publishing if that version tag already exists, and otherwise publish both `latest` and version tags.
 
 ## Pull images
 
@@ -37,6 +38,7 @@ All agent images are built on `ghcr.io/rikublock/agent-base`.
 docker pull ghcr.io/rikublock/codex:latest
 docker pull ghcr.io/rikublock/copilot:latest
 docker pull ghcr.io/rikublock/claude:latest
+docker pull ghcr.io/rikublock/agy:latest
 ```
 
 Version-specific example:
@@ -74,6 +76,7 @@ Equivalent helper scripts are available under `scripts/`:
 - `run-codex.sh`
 - `run-copilot.sh`
 - `run-claude.sh`
+- `run-agy.sh`
 
 You can link the agent CLI helper scripts into your PATH with:
 

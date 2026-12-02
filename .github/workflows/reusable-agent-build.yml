@@ -12,7 +12,11 @@ on:
         type: string
 
       npm_package:
-        required: true
+        required: false
+        type: string
+
+      github_release_repo:
+        required: false
         type: string
 
 permissions:
@@ -27,11 +31,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Get latest npm version
-        id: npm
+      - name: Resolve latest agent version
+        id: version
+        env:
+          NPM_PACKAGE: ${{ inputs.npm_package }}
+          GITHUB_RELEASE_REPO: ${{ inputs.github_release_repo }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          VERSION=$(npm view ${{ inputs.npm_package }} version)
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          if [[ -n "$NPM_PACKAGE" && -z "$GITHUB_RELEASE_REPO" ]]; then
+            VERSION=$(npm view "$NPM_PACKAGE" version)
+          elif [[ -n "$GITHUB_RELEASE_REPO" && -z "$NPM_PACKAGE" ]]; then
+            VERSION=$(gh api "repos/$GITHUB_RELEASE_REPO/releases/latest" --jq .tag_name)
+          else
+            echo "Specify exactly one of npm_package or github_release_repo" >&2
+            exit 1
+          fi
+
+          test -n "$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
@@ -51,7 +68,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          VERSION="${{ steps.npm.outputs.version }}"
+          VERSION="${{ steps.version.outputs.version }}"
 
           EXISTS=$(gh api \
             /users/${{ github.repository_owner }}/packages/container/${{ inputs.image_name }}/versions \
@@ -71,7 +88,7 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository_owner }}/${{ inputs.image_name }}
           tags: |
-            type=raw,value=${{ steps.npm.outputs.version }}
+            type=raw,value=${{ steps.version.outputs.version }}
             type=raw,value=latest
 
       - name: Build and push image
@@ -83,7 +100,7 @@ jobs:
           # platforms: linux/amd64,linux/arm64
           push: true
           build-args: |
-            VERSION=${{ steps.npm.outputs.version }}
+            VERSION=${{ steps.version.outputs.version }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
